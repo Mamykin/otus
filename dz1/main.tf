@@ -70,7 +70,11 @@ resource "yandex_compute_instance" "vm_1" {
     nat       = true
   }
   metadata = {
+<<<<<<< HEAD
     ssh-keys           = "ubuntu:${file("/home/fse/.ssh/major.pub")}"
+=======
+    ssh-keys           = "ubuntu:${file("/home/admin/.ssh/id_ed25519")}"
+>>>>>>> 649c05f3c500e979f1bd60fcc1cac4de82e19f1b
     serial-port-enable = "1"
   }
 
