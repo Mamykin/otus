@@ -1,1 +1,2 @@
 **/.terraform/
+**/authorized_key.json/
