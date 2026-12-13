@@ -64,20 +64,8 @@
   roles:
     - target
 
-- name: Authorize initiators on the target
-  become: true
+- name: Configure GFS2
   hosts: initiators
-  tasks:
-
-      - name: Discovery iSCSI target
-        command:
-          cmd: iscsiadm -m discovery -t sendtargets -p 10.0.1.10
-        register: iscsi_discovery
-
-      - name: Login to iSCSI target
-        command:
-          cmd: iscsiadm -m node -T iqn.2026-12.ru.otus:server.target00 -p 10.0.1.10:3260 --login
-        register: iscsi_login
-        failed_when: iscsi_login.rc != 0
-        changed_when: iscsi_login.rc == 0
-   
+  become: true
+  roles:
+    - inits-gfs2-dlm

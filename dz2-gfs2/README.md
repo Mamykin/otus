@@ -26,23 +26,11 @@ Terraform скрипт и Ansible плейбук для автоматизаци
 
 ## Клонировать ранее созданный репозиторий
 
-`git clone https://github.com/<username>/<reponame>.git`
+`git clone https://github.com/Mamykin/otus.git`
 
-## Получить токен
+## Подгрузить файл authorized_key.json:
 
-`yc iam create-token`
-
-## Подгрузить переменные окружения:
-
-`export FOLDER_NAME=practikum`
-
-`export YC_FOLDER_ID=b1g...........`
-
-`export YC_CLOUD_ID=b1g.............`
-
-`export YC_ZONE=ru-central1-a`
-
-`export YC_TOKEN=t1.....................`
+`yc iam key create --service-account-name <service_account_name> --output ./020-provisioning-yc/authorized_key.json`
 
 ## Файл main.yaml содержит:
 
@@ -58,11 +46,18 @@ Terraform скрипт и Ansible плейбук для автоматизаци
 - информацию о создаваемом пользователе, его пароль в хэшированном виде и SSH-ключ.
 - информацию о прокси сервере (пришлось добавить ссылку на свой из-за невозможности обращения с российских IP адресов к репозиторию "Fedora 43 openh264 (From Cisco) - x86_64")
 
+## Перед запуском создания окружения необходимо:
+
+- в файле cloud-init.yaml указать свой публичный ключ;
+- в файле cloud-init.yaml указать свой хэшированный пароль (mkpasswd -m sha-512 <пароль)>;
+- в файле cloud-init.yaml при необходимости удалить write_files, но рекомендовалось бы для проверки оставить;
+- в файле main.tf в provider указать свой folder_id.
+
 ## Для создания окружения и ВМ необходимо выполнить следующие команды
 
 `terraform init`
 
-`terraform apply`
+`terraform apply --auto-aaprove`
 
 # Настройка кластера Pacemaker/Corosync и target ноды
 
@@ -72,16 +67,18 @@ Terraform скрипт и Ansible плейбук для автоматизаци
 
 ## Плейбук main.yaml содержит:
 
-- задачу для очистки некорректных записей о localhost из /etc/hosts и задачу для внесения корректных DNS-записей в /etc/hosts на всех нодах;
+- задачу для удаления некорректных записей о localhost из /etc/hosts; 
+- задачу для внесения корректных DNS-записей в /etc/hosts на всех нодах;
 - роль по созданию PCS кластера;
 - задачи по сбору IQN'ов с initiator-нод в и сохранение их в файл `./roles/target/vars/iqns.yml` для роли настройки target-ноды;
 - роль по настройке iSCSI таргета;
-- задачи по discovery и логину инициаторов на таргете.
+- роль по discovery и логину на таргет, настройке DLM.
 
 Все задачи написаны индепотентными, то есть необходимость выполнения определяется результаьами выполнения предварительных задач (например на наличие соответствующих файлов или результатов выполнения команд).
 
+## Запуск плебука
 
-
+`ansible-playbook -i inventory.yml ./030-configuration/main.yml`
 
 
 

@@ -10,6 +10,8 @@
 #      - fence-agents-all
       - iscsi-initiator-utils
       - python3-firewall
+      - dlm
+      - gfs2-utils
     state: present
     update_cache: true
 

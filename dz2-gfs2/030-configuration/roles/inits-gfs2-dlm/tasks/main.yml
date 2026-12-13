@@ -1,0 +1,70 @@
+---
+- name: Authorize initiators on the target
+  block:
+
+      - name: Discovery iSCSI target
+        command:
+          cmd: iscsiadm -m discovery -t sendtargets -p 10.0.1.10
+        register: iscsi_discovery
+
+      - name: Login to iSCSI target
+        command:
+          cmd: iscsiadm -m node -T iqn.2026-12.ru.otus:server.target00 -p 10.0.1.10:3260 --login
+        register: iscsi_login
+        failed_when: iscsi_login.rc != 0
+        changed_when: iscsi_login.rc == 0
+
+- name: Gathering WWN
+  block:
+    - name: Get shared volume WWN
+      command:
+        cmd: lsblk -dn -o WWN /dev/sda
+      register: iscsi_wwn
+      changed_when: false
+
+    - name: Set GFS2 device
+      set_fact:
+        gfs2_device: "/dev/disk/by-id/wwn-{{ iscsi_wwn.stdout | trim }}"
+
+    - name: Verify shared disk WWN
+      assert:
+        that:
+          - iscsi_wwn.stdout | trim | length > 0
+          - gfs2_device == hostvars[groups['initiators'][0]].gfs2_device
+
+- name: Configuring DLM
+  block:        
+  - name: Check DLM resource
+    command:
+      cmd: pcs resource config dlm
+    register: dlm_resource
+    changed_when: false
+    failed_when: false
+    run_once: true
+
+  - name: STONITH disabling in PCS
+    command:
+      cmd: sudo pcs property set fencing-enabled=false
+    run_once: true
+
+  - name: Create DLM clone resource
+    command:
+      cmd: sudo pcs resource create dlm ocf:pacemaker:controld op monitor interval=30s clone interleave=true --disabled
+    when: dlm_resource.rc != 0
+    run_once: true
+
+  - name: STONITH disabling for DLM
+    command:
+      cmd: sudo pcs resource update dlm allow_fencing_disabled=true
+#    run_once: true
+
+  - name: Verify cluster configuration
+    command:
+      cmd: crm_verify -L -V
+    changed_when: false
+    run_once: true
+
+  - name: Enable DLM clone resource
+    command:
+      cmd: pcs resource enable dlm-clone
+    run_once: true
