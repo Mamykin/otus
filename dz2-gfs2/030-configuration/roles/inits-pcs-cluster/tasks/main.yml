@@ -1,0 +1,93 @@
+- name: Installation RPM-packets (corosync pacemaker pcs resource-agents fence-agents iscsi-initiator-utils)
+  become: true
+  dnf:
+    name:
+      - vim
+      - corosync
+      - pacemaker
+      - pcs
+      - resource-agents
+#      - fence-agents-all
+      - iscsi-initiator-utils
+      - python3-firewall
+    state: present
+    update_cache: true
+
+- name: Changing password for user hacluster
+  become: true
+  user:
+    name: hacluster
+    password: "{{ cluster_user_password | ansible.builtin.password_hash('sha512') }}"
+    update_password: always
+
+- name: Enabling pcsd service
+  become: true
+  systemd:
+    name: pcsd.service
+    state: started
+    enabled: true
+
+- name: Checking if file known_hosts present
+  become: true
+  stat:
+    path: /var/lib/pcsd/known-hosts
+  register: pcsd_known_hosts
+
+- name: Debug pcsd_known_hosts
+  debug:
+    var: pcsd_known_hosts
+
+- name: Checking if cluster is already configured
+  become: true
+  command: pcs cluster status
+  register: pcs_status
+  failed_when: false
+  changed_when: false
+
+- name: Check if corosync congiguration file exist
+  become: true
+  stat:
+    path: /etc/corosync/corosync.conf
+  register: corosync_config
+
+- name: Debug pcs_status
+  debug:
+    var: pcs_status
+
+- name: Authentication nodes
+  become: true
+  run_once: true
+  command: pcs host auth initiator-1 initiator-2 initiator-3 -u hacluster -p {{ cluster_user_password }}
+  register: auth_result
+  when: 
+    - pcs_status.rc != 0
+    - (pcsd_known_hosts.stat.size | default(0))  == 0
+
+- name: Create and set up cluster
+  become: true
+  run_once: true
+  command: 
+    cmd: pcs cluster setup otuscluster initiator-1 initiator-2 initiator-3
+    creates: /etc/corosync/corosync.conf
+  when: not corosync_config.stat.exists
+                                                          
+- name: Enable cluster on all nodes
+  become: true
+  run_once: true
+  command:
+    cmd: pcs cluster enable --all
+  changed_when: false
+
+- name: Start cluster on all nodes
+  become: true
+  run_once: true
+  command:
+    cmd: pcs cluster start --all
+  changed_when: false
+
+- name: Enable iscsid
+  become: true
+  systemd:
+    name: iscsid
+    enabled: true
+    state: started

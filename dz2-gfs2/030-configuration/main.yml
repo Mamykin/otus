@@ -1,0 +1,83 @@
+---
+- name: Configure hosts file on all nodes
+  hosts: all
+  become: true
+  tasks:
+
+    - name: Remove incorrect loopback hostname entries
+      ansible.builtin.lineinfile:
+        path: /etc/hosts
+        regexp: '^(127\.0\.0\.1|::1)\s+{{ inventory_hostname | regex_escape }}\.ru-central1\.internal\s+{{ inventory_hostname | regex_escape }}\s*$'
+        state: absent
+        backup: true
+
+    - name: Update /etc/hosts
+      ansible.builtin.blockinfile:
+        path: /etc/hosts
+        marker: "# {mark} ANSIBLE MANAGED HOSTS"
+        block: |
+          10.0.1.10 target-0
+          10.0.1.11 initiator-1
+          10.0.1.12 initiator-2
+          10.0.1.13 initiator-3
+        backup: true
+        state: present
+    
+- name: Create PCS cluster on initiators nodes and gathering IQNs.
+  hosts: initiators
+  roles:
+    - inits-pcs-cluster
+  vars:
+    cluster_user_password: password
+
+- name: Gathering IQNs
+  become: true
+  hosts: initiators
+  tasks:
+
+    - name: Read IQN for each initiator host
+      ansible.builtin.shell: |
+        grep '^InitiatorName=' /etc/iscsi/initiatorname.iscsi | cut -d= -f2
+      register: iqn_result
+      changed_when: false
+
+    - name: Set initiator IQN fact
+      ansible.builtin.set_fact:
+        initiator_iqn: "{{ iqn_result.stdout | trim }}"
+
+    - name: Save initiator IQNs to target role variables
+      become: false
+      run_once: true
+      delegate_to: localhost
+      ansible.builtin.copy:
+        dest: "{{ playbook_dir }}/roles/target/vars/iqns.yml"
+        content: |
+          initiator_iqns:
+          {% for host in groups['initiators'] %}
+            - {{ hostvars[host].initiator_iqn }}
+          {% endfor %}
+        mode: '0644'
+
+
+- name: Configure iSCSI target
+  hosts: targets
+  roles:
+    - target
+
+- name: Authorize initiators on the target
+  become: true
+  hosts: initiators
+  tasks:
+
+      - name: Discovery iSCSI target
+        command:
+          cmd: iscsiadm -m discovery -t sendtargets -p 10.0.1.10
+        register: iscsi_discovery
+
+      - name: Login to iSCSI target
+        command:
+          cmd: iscsiadm -m node -T iqn.2026-12.ru.otus:server.target00 -p 10.0.1.10:3260 --login
+        register: iscsi_login
+        failed_when: iscsi_login.rc != 0
+        changed_when: iscsi_login.rc == 0
+   

@@ -15,6 +15,13 @@ chpasswd:
 ssh_pwauth: true
 disable_root: true
 
+write_files:
+  - path: /etc/dnf/dnf.conf
+    content: |
+      proxy=http://89.124.114.62:3142/
+    append: true
+    owner: root:root
+    permissions: '0644'
 
 runcmd:
   - systemctl enable --now sshd

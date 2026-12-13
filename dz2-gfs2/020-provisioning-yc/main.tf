@@ -13,10 +13,6 @@ provider "yandex" {
 
 }
 
-data "yandex_compute_image" "ubuntu_2404_lts" {
-  family = "ubuntu-2404-lts"
-}
-
 data "yandex_compute_image" "fedora_43" {
   family = "fedora-43"
 }
@@ -233,39 +229,6 @@ resource "local_file" "ansible_inventory" {
     initiator_2 = yandex_compute_instance.vm_2.network_interface[0].nat_ip_address
     initiator_3 = yandex_compute_instance.vm_3.network_interface[0].nat_ip_address
   })
-  filename = "/home/fse/Sandbox/030-configuration/inventory.yml"
+  filename = "../030-configuration/inventory.yml"
 }
-
-
-
-
-#resource "yandex_compute_instance" "vm_5" {
-#  name        = "initiator-5"
-#  hostname    = "initiator-5"
-#  zone        = "ru-central1-a"
-#  platform_id = "standard-v3"
-#
-#  resources {
-#    cores  = 2
-#    memory = 2
-#  }
-#
-#  boot_disk {
-#    initialize_params {
-#      image_id = data.yandex_compute_image.fedora_43.id
-#    }
-#  }
-#
-#  network_interface {
-#    subnet_id          = yandex_vpc_subnet.lab_subnet.id
-#    ip_address         = "10.0.1.15"
-#    security_group_ids = [yandex_vpc_security_group.lab_sg.id]
-#    nat                = true
-#  }
-#  metadata = {
-#    serial-port-enable = "1"
-#    user-data          = templatefile("./cloud-init.yaml", {})
-#  }
-#}
-#
 

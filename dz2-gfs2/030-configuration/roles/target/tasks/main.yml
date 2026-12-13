@@ -1,0 +1,140 @@
+- name: Install gfs2-utils dlm lvm2-lockd
+  become: true
+  dnf:
+    name:
+      - targetcli
+      - gfs2-utils
+      - dlm
+      - lvm2-lockd
+      - python3-firewall
+    state: present
+    update_cache: true
+
+- name: Check if target /dev/vdb exists
+  stat:
+    path: /dev/vdb
+  register: disk_target
+
+- name: Debug checking target disk
+  debug:
+    var: disk_target
+
+- name: Fail if /dev/vdb doesn't exist
+  assert:
+    that:
+      - disk_target.stat.exists
+      - disk_target.stat.isblk
+    fail_msg: "FAIL! target disk /dev/vdb doesn't exist"
+
+- name: Check if block backstore storage01 already exists
+  become: true
+  run_once: true
+  command:
+    cmd: targetcli ls /backstores/block/storage01
+  register: backstore_check
+  failed_when: false
+  changed_when: false
+
+- name: Debug checking if storage01 exists
+  debug:
+    var: backstore_check
+
+- name: Configure block backstore
+  become: true
+  run_once: true
+  command:
+    cmd: targetcli /backstores/block create name=storage01 dev=/dev/vdb
+  when: backstore_check.rc != 0
+
+- name: Check if target already exists
+  become: true
+  run_once: true
+  command:
+    cmd: targetcli /iscsi/iqn.2026-12.ru.otus:server.target00
+  register: target_check
+  failed_when: false
+  changed_when: false
+
+- name: Debug checking if target exists
+  debug:
+    var: target_check
+
+- name: Configure target
+  become: true
+  run_once: true
+  command:
+    cmd: targetcli /iscsi create iqn.2026-12.ru.otus:server.target00
+  when: target_check.rc != 0
+
+
+- name: Check if lun already exists
+  become: true
+  run_once: true
+  command:
+    cmd: targetcli  ls /iscsi/iqn.2026-12.ru.otus:server.target00/tpg1/luns/lun0
+  register: lun_check
+  failed_when: false
+  changed_when: false
+
+- name: Debug checking if lun exists
+  debug:
+    var: lun_check
+
+- name: Configure lun
+  become: true
+  run_once: true
+  command:
+    cmd: targetcli /iscsi/iqn.2026-12.ru.otus:server.target00/tpg1/luns create /backstores/block/storage01
+  when: lun_check.rc != 0
+
+- name: Check if portal already exists
+  become: true
+  run_once: true
+  command:
+    cmd: targetcli  ls /iscsi/iqn.2026-12.ru.otus:server.target00/tpg1/portals/[::0]:3260
+  register: portal_check
+  failed_when: false
+  changed_when: false
+
+- name: Debug checking if portal exists
+  debug:
+    var: portal_check
+
+- name: Create portal
+  become: true
+  run_once: true
+  command:
+    cmd: targetcli /iscsi/iqn.2026-12.ru.otus:server.target00/tpg1/portals create 10.0.1.10 3260
+  when: portal_check.rc != 0
+
+- name: Enable and start target service
+  become: true
+  systemd:
+    name: target
+    enabled: true
+    state: started
+
+- name: Load initiator IQNs
+  ansible.builtin.include_vars:
+    file: iqns.yml
+
+- name: Get existing ACLs
+  become: true
+  ansible.builtin.command:
+    cmd: "targetcli /iscsi/iqn.2026-12.ru.otus:server.target00/tpg1/acls ls"
+  register: existing_acls
+  changed_when: false
+
+- name: Create ACLs for initiators
+  become: true
+  ansible.builtin.command:
+    cmd: "targetcli /iscsi/iqn.2026-12.ru.otus:server.target00/tpg1/acls create {{ item }}"
+  loop: "{{ initiator_iqns }}"
+  when: item not in existing_acls.stdout
+
+- name: Save config
+  become: true
+  run_once: true
+  command:
+    cmd: targetcli / saveconfig
+
