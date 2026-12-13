@@ -1,0 +1,1371 @@
+fse@magicbook:~/Otus-Infra-HL/otus/dz2-gfs2/020-provisioning-yc$ terraform apply --auto-approve
+data.yandex_compute_image.fedora_43: Reading...
+data.yandex_compute_image.fedora_43: Read complete after 0s [id=fd8uqkdfboas7b508m89]
+
+Terraform used the selected providers to generate the following execution plan. Resource actions are indicated with the following
+symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # local_file.ansible_inventory will be created
+  + resource "local_file" "ansible_inventory" {
+      + content              = (known after apply)
+      + content_base64sha256 = (known after apply)
+      + content_base64sha512 = (known after apply)
+      + content_md5          = (known after apply)
+      + content_sha1         = (known after apply)
+      + content_sha256       = (known after apply)
+      + content_sha512       = (known after apply)
+      + directory_permission = "0777"
+      + file_permission      = "0777"
+      + filename             = "../030-configuration/inventory.yml"
+      + id                   = (known after apply)
+    }
+
+  # yandex_compute_disk.data_disk will be created
+  + resource "yandex_compute_disk" "data_disk" {
+      + block_size  = 4096
+      + created_at  = (known after apply)
+      + folder_id   = (known after apply)
+      + id          = (known after apply)
+      + name        = "extra-data-disk"
+      + product_ids = (known after apply)
+      + size        = 10
+      + status      = (known after apply)
+      + type        = "network-hdd"
+      + zone        = "ru-central1-a"
+
+      + disk_placement_policy (known after apply)
+
+      + hardware_generation (known after apply)
+    }
+
+  # yandex_compute_instance.vm_0 will be created
+  + resource "yandex_compute_instance" "vm_0" {
+      + allow_stopping_for_update = true
+      + created_at                = (known after apply)
+      + folder_id                 = (known after apply)
+      + fqdn                      = (known after apply)
+      + gpu_cluster_id            = (known after apply)
+      + hardware_generation       = (known after apply)
+      + hostname                  = "target-0"
+      + id                        = (known after apply)
+      + maintenance_grace_period  = (known after apply)
+      + maintenance_policy        = (known after apply)
+      + metadata                  = {
+          + "serial-port-enable" = "1"
+          + "user-data"          = <<-EOT
+                #cloud-config
+                
+                manage_etc_hosts: true
+                
+                users:
+                  - name: user
+                    sudo: ALL=(ALL) NOPASSWD:ALL
+                    shell: /bin/bash
+                    ssh_authorized_keys:
+                      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMqSh8ozOvhQi4/Xp/PpE7ckbo6oM3btG6oEzqvM0RsY fse@localhost.localdomain
+                    passwd: $6$TLRXdE4zmmTWYu9E$ibNIubn.wxaUoCA2YIFsDsHQBfCxwlEXIpSATphokNmzfhIxsNp7q2HlrnnlRSIyBwohNnoNsgMfK//mJc92f1
+                    lock_passwd: false
+                chpasswd:
+                  expire: false
+                ssh_pwauth: true
+                disable_root: true
+                
+                write_files:
+                  - path: /etc/dnf/dnf.conf
+                    content: |
+                      proxy=http://89.124.114.62:3142/
+                    append: true
+                    owner: root:root
+                    permissions: '0644'
+                
+                runcmd:
+                  - systemctl enable --now sshd
+                
+                timezone: Europe/Moscow
+            EOT
+        }
+      + name                      = "target-0"
+      + network_acceleration_type = "standard"
+      + platform_id               = "standard-v3"
+      + reserved_instance_pool_id = (known after apply)
+      + status                    = (known after apply)
+      + zone                      = "ru-central1-a"
+
+      + boot_disk {
+          + auto_delete = true
+          + device_name = (known after apply)
+          + disk_id     = (known after apply)
+          + mode        = (known after apply)
+
+          + initialize_params {
+              + block_size  = (known after apply)
+              + description = (known after apply)
+              + image_id    = "fd8uqkdfboas7b508m89"
+              + name        = (known after apply)
+              + size        = (known after apply)
+              + snapshot_id = (known after apply)
+              + type        = "network-hdd"
+            }
+        }
+
+      + metadata_options (known after apply)
+
+      + network_interface {
+          + index              = (known after apply)
+          + ip_address         = "10.0.1.10"
+          + ipv4               = true
+          + ipv6               = (known after apply)
+          + ipv6_address       = (known after apply)
+          + mac_address        = (known after apply)
+          + nat                = true
+          + nat_ip_address     = (known after apply)
+          + nat_ip_version     = (known after apply)
+          + security_group_ids = (known after apply)
+          + subnet_id          = (known after apply)
+        }
+
+      + placement_policy (known after apply)
+
+      + resources {
+          + core_fraction = 100
+          + cores         = 2
+          + memory        = 2
+        }
+
+      + scheduling_policy (known after apply)
+
+      + secondary_disk {
+          + auto_delete = false
+          + device_name = (known after apply)
+          + disk_id     = (known after apply)
+          + mode        = "READ_WRITE"
+        }
+    }
+
+  # yandex_compute_instance.vm_1 will be created
+  + resource "yandex_compute_instance" "vm_1" {
+      + created_at                = (known after apply)
+      + folder_id                 = (known after apply)
+      + fqdn                      = (known after apply)
+      + gpu_cluster_id            = (known after apply)
+      + hardware_generation       = (known after apply)
+      + hostname                  = "initiator-1"
+      + id                        = (known after apply)
+      + maintenance_grace_period  = (known after apply)
+      + maintenance_policy        = (known after apply)
+      + metadata                  = {
+          + "serial-port-enable" = "1"
+          + "user-data"          = <<-EOT
+                #cloud-config
+                
+                manage_etc_hosts: true
+                
+                users:
+                  - name: user
+                    sudo: ALL=(ALL) NOPASSWD:ALL
+                    shell: /bin/bash
+                    ssh_authorized_keys:
+                      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMqSh8ozOvhQi4/Xp/PpE7ckbo6oM3btG6oEzqvM0RsY fse@localhost.localdomain
+                    passwd: $6$TLRXdE4zmmTWYu9E$ibNIubn.wxaUoCA2YIFsDsHQBfCxwlEXIpSATphokNmzfhIxsNp7q2HlrnnlRSIyBwohNnoNsgMfK//mJc92f1
+                    lock_passwd: false
+                chpasswd:
+                  expire: false
+                ssh_pwauth: true
+                disable_root: true
+                
+                write_files:
+                  - path: /etc/dnf/dnf.conf
+                    content: |
+                      proxy=http://89.124.114.62:3142/
+                    append: true
+                    owner: root:root
+                    permissions: '0644'
+                
+                runcmd:
+                  - systemctl enable --now sshd
+                
+                timezone: Europe/Moscow
+            EOT
+        }
+      + name                      = "initiator-1"
+      + network_acceleration_type = "standard"
+      + platform_id               = "standard-v3"
+      + reserved_instance_pool_id = (known after apply)
+      + status                    = (known after apply)
+      + zone                      = "ru-central1-a"
+
+      + boot_disk {
+          + auto_delete = true
+          + device_name = (known after apply)
+          + disk_id     = (known after apply)
+          + mode        = (known after apply)
+
+          + initialize_params {
+              + block_size  = (known after apply)
+              + description = (known after apply)
+              + image_id    = "fd8uqkdfboas7b508m89"
+              + name        = (known after apply)
+              + size        = (known after apply)
+              + snapshot_id = (known after apply)
+              + type        = "network-hdd"
+            }
+        }
+
+      + metadata_options (known after apply)
+
+      + network_interface {
+          + index              = (known after apply)
+          + ip_address         = "10.0.1.11"
+          + ipv4               = true
+          + ipv6               = (known after apply)
+          + ipv6_address       = (known after apply)
+          + mac_address        = (known after apply)
+          + nat                = true
+          + nat_ip_address     = (known after apply)
+          + nat_ip_version     = (known after apply)
+          + security_group_ids = (known after apply)
+          + subnet_id          = (known after apply)
+        }
+
+      + placement_policy (known after apply)
+
+      + resources {
+          + core_fraction = 100
+          + cores         = 2
+          + memory        = 2
+        }
+
+      + scheduling_policy (known after apply)
+    }
+
+  # yandex_compute_instance.vm_2 will be created
+  + resource "yandex_compute_instance" "vm_2" {
+      + created_at                = (known after apply)
+      + folder_id                 = (known after apply)
+      + fqdn                      = (known after apply)
+      + gpu_cluster_id            = (known after apply)
+      + hardware_generation       = (known after apply)
+      + hostname                  = "initiator-2"
+      + id                        = (known after apply)
+      + maintenance_grace_period  = (known after apply)
+      + maintenance_policy        = (known after apply)
+      + metadata                  = {
+          + "serial-port-enable" = "1"
+          + "user-data"          = <<-EOT
+                #cloud-config
+                
+                manage_etc_hosts: true
+                
+                users:
+                  - name: user
+                    sudo: ALL=(ALL) NOPASSWD:ALL
+                    shell: /bin/bash
+                    ssh_authorized_keys:
+                      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMqSh8ozOvhQi4/Xp/PpE7ckbo6oM3btG6oEzqvM0RsY fse@localhost.localdomain
+                    passwd: $6$TLRXdE4zmmTWYu9E$ibNIubn.wxaUoCA2YIFsDsHQBfCxwlEXIpSATphokNmzfhIxsNp7q2HlrnnlRSIyBwohNnoNsgMfK//mJc92f1
+                    lock_passwd: false
+                chpasswd:
+                  expire: false
+                ssh_pwauth: true
+                disable_root: true
+                
+                write_files:
+                  - path: /etc/dnf/dnf.conf
+                    content: |
+                      proxy=http://89.124.114.62:3142/
+                    append: true
+                    owner: root:root
+                    permissions: '0644'
+                
+                runcmd:
+                  - systemctl enable --now sshd
+                
+                timezone: Europe/Moscow
+            EOT
+        }
+      + name                      = "initiator-2"
+      + network_acceleration_type = "standard"
+      + platform_id               = "standard-v3"
+      + reserved_instance_pool_id = (known after apply)
+      + status                    = (known after apply)
+      + zone                      = "ru-central1-a"
+
+      + boot_disk {
+          + auto_delete = true
+          + device_name = (known after apply)
+          + disk_id     = (known after apply)
+          + mode        = (known after apply)
+
+          + initialize_params {
+              + block_size  = (known after apply)
+              + description = (known after apply)
+              + image_id    = "fd8uqkdfboas7b508m89"
+              + name        = (known after apply)
+              + size        = (known after apply)
+              + snapshot_id = (known after apply)
+              + type        = "network-hdd"
+            }
+        }
+
+      + metadata_options (known after apply)
+
+      + network_interface {
+          + index              = (known after apply)
+          + ip_address         = "10.0.1.12"
+          + ipv4               = true
+          + ipv6               = (known after apply)
+          + ipv6_address       = (known after apply)
+          + mac_address        = (known after apply)
+          + nat                = true
+          + nat_ip_address     = (known after apply)
+          + nat_ip_version     = (known after apply)
+          + security_group_ids = (known after apply)
+          + subnet_id          = (known after apply)
+        }
+
+      + placement_policy (known after apply)
+
+      + resources {
+          + core_fraction = 100
+          + cores         = 2
+          + memory        = 2
+        }
+
+      + scheduling_policy (known after apply)
+    }
+
+  # yandex_compute_instance.vm_3 will be created
+  + resource "yandex_compute_instance" "vm_3" {
+      + created_at                = (known after apply)
+      + folder_id                 = (known after apply)
+      + fqdn                      = (known after apply)
+      + gpu_cluster_id            = (known after apply)
+      + hardware_generation       = (known after apply)
+      + hostname                  = "initiator-3"
+      + id                        = (known after apply)
+      + maintenance_grace_period  = (known after apply)
+      + maintenance_policy        = (known after apply)
+      + metadata                  = {
+          + "serial-port-enable" = "1"
+          + "user-data"          = <<-EOT
+                #cloud-config
+                
+                manage_etc_hosts: true
+                
+                users:
+                  - name: user
+                    sudo: ALL=(ALL) NOPASSWD:ALL
+                    shell: /bin/bash
+                    ssh_authorized_keys:
+                      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMqSh8ozOvhQi4/Xp/PpE7ckbo6oM3btG6oEzqvM0RsY fse@localhost.localdomain
+                    passwd: $6$TLRXdE4zmmTWYu9E$ibNIubn.wxaUoCA2YIFsDsHQBfCxwlEXIpSATphokNmzfhIxsNp7q2HlrnnlRSIyBwohNnoNsgMfK//mJc92f1
+                    lock_passwd: false
+                chpasswd:
+                  expire: false
+                ssh_pwauth: true
+                disable_root: true
+                
+                write_files:
+                  - path: /etc/dnf/dnf.conf
+                    content: |
+                      proxy=http://89.124.114.62:3142/
+                    append: true
+                    owner: root:root
+                    permissions: '0644'
+                
+                runcmd:
+                  - systemctl enable --now sshd
+                
+                timezone: Europe/Moscow
+            EOT
+        }
+      + name                      = "initiator-3"
+      + network_acceleration_type = "standard"
+      + platform_id               = "standard-v3"
+      + reserved_instance_pool_id = (known after apply)
+      + status                    = (known after apply)
+      + zone                      = "ru-central1-a"
+
+      + boot_disk {
+          + auto_delete = true
+          + device_name = (known after apply)
+          + disk_id     = (known after apply)
+          + mode        = (known after apply)
+
+          + initialize_params {
+              + block_size  = (known after apply)
+              + description = (known after apply)
+              + image_id    = "fd8uqkdfboas7b508m89"
+              + name        = (known after apply)
+              + size        = (known after apply)
+              + snapshot_id = (known after apply)
+              + type        = "network-hdd"
+            }
+        }
+
+      + metadata_options (known after apply)
+
+      + network_interface {
+          + index              = (known after apply)
+          + ip_address         = "10.0.1.13"
+          + ipv4               = true
+          + ipv6               = (known after apply)
+          + ipv6_address       = (known after apply)
+          + mac_address        = (known after apply)
+          + nat                = true
+          + nat_ip_address     = (known after apply)
+          + nat_ip_version     = (known after apply)
+          + security_group_ids = (known after apply)
+          + subnet_id          = (known after apply)
+        }
+
+      + placement_policy (known after apply)
+
+      + resources {
+          + core_fraction = 100
+          + cores         = 2
+          + memory        = 2
+        }
+
+      + scheduling_policy (known after apply)
+    }
+
+  # yandex_vpc_network.lab_net will be created
+  + resource "yandex_vpc_network" "lab_net" {
+      + created_at                = (known after apply)
+      + default_security_group_id = (known after apply)
+      + folder_id                 = (known after apply)
+      + id                        = (known after apply)
+      + labels                    = (known after apply)
+      + name                      = "lab-network"
+      + subnet_ids                = (known after apply)
+    }
+
+  # yandex_vpc_security_group.lab_sg will be created
+  + resource "yandex_vpc_security_group" "lab_sg" {
+      + created_at = (known after apply)
+      + folder_id  = (known after apply)
+      + id         = (known after apply)
+      + labels     = (known after apply)
+      + name       = "lab-security-group-vm"
+      + network_id = (known after apply)
+      + status     = (known after apply)
+
+      + egress {
+          + from_port         = -1
+          + id                = (known after apply)
+          + labels            = (known after apply)
+          + port              = -1
+          + protocol          = "any"
+          + to_port           = -1
+          + v4_cidr_blocks    = [
+              + "0.0.0.0/0",
+            ]
+          + v6_cidr_blocks    = []
+            # (3 unchanged attributes hidden)
+        }
+
+      + ingress {
+          + from_port         = -1
+          + id                = (known after apply)
+          + labels            = (known after apply)
+          + port              = -1
+          + protocol          = "any"
+          + to_port           = -1
+          + v4_cidr_blocks    = [
+              + "10.0.1.0/24",
+            ]
+          + v6_cidr_blocks    = []
+            # (3 unchanged attributes hidden)
+        }
+      + ingress {
+          + from_port         = 21064
+          + id                = (known after apply)
+          + labels            = (known after apply)
+          + port              = -1
+          + protocol          = "tcp"
+          + to_port           = 21064
+          + v4_cidr_blocks    = [
+              + "0.0.0.0/0",
+            ]
+          + v6_cidr_blocks    = []
+            # (3 unchanged attributes hidden)
+        }
+      + ingress {
+          + from_port         = 2224
+          + id                = (known after apply)
+          + labels            = (known after apply)
+          + port              = -1
+          + protocol          = "tcp"
+          + to_port           = 2224
+          + v4_cidr_blocks    = [
+              + "0.0.0.0/0",
+            ]
+          + v6_cidr_blocks    = []
+            # (3 unchanged attributes hidden)
+        }
+      + ingress {
+          + from_port         = 22
+          + id                = (known after apply)
+          + labels            = (known after apply)
+          + port              = -1
+          + protocol          = "tcp"
+          + to_port           = 22
+          + v4_cidr_blocks    = [
+              + "0.0.0.0/0",
+            ]
+          + v6_cidr_blocks    = []
+            # (3 unchanged attributes hidden)
+        }
+      + ingress {
+          + from_port         = 3121
+          + id                = (known after apply)
+          + labels            = (known after apply)
+          + port              = -1
+          + protocol          = "tcp"
+          + to_port           = 3121
+          + v4_cidr_blocks    = [
+              + "0.0.0.0/0",
+            ]
+          + v6_cidr_blocks    = []
+            # (3 unchanged attributes hidden)
+        }
+      + ingress {
+          + from_port         = 3205
+          + id                = (known after apply)
+          + labels            = (known after apply)
+          + port              = -1
+          + protocol          = "tcp"
+          + to_port           = 3205
+          + v4_cidr_blocks    = [
+              + "0.0.0.0/0",
+            ]
+          + v6_cidr_blocks    = []
+            # (3 unchanged attributes hidden)
+        }
+      + ingress {
+          + from_port         = 3205
+          + id                = (known after apply)
+          + labels            = (known after apply)
+          + port              = -1
+          + protocol          = "udp"
+          + to_port           = 3205
+          + v4_cidr_blocks    = [
+              + "0.0.0.0/0",
+            ]
+          + v6_cidr_blocks    = []
+            # (3 unchanged attributes hidden)
+        }
+      + ingress {
+          + from_port         = 3260
+          + id                = (known after apply)
+          + labels            = (known after apply)
+          + port              = -1
+          + protocol          = "tcp"
+          + to_port           = 3260
+          + v4_cidr_blocks    = [
+              + "0.0.0.0/0",
+            ]
+          + v6_cidr_blocks    = []
+            # (3 unchanged attributes hidden)
+        }
+      + ingress {
+          + from_port         = 5404
+          + id                = (known after apply)
+          + labels            = (known after apply)
+          + port              = -1
+          + protocol          = "udp"
+          + to_port           = 5404
+          + v4_cidr_blocks    = [
+              + "0.0.0.0/0",
+            ]
+          + v6_cidr_blocks    = []
+            # (3 unchanged attributes hidden)
+        }
+      + ingress {
+          + from_port         = 5405
+          + id                = (known after apply)
+          + labels            = (known after apply)
+          + port              = -1
+          + protocol          = "udp"
+          + to_port           = 5405
+          + v4_cidr_blocks    = [
+              + "0.0.0.0/0",
+            ]
+          + v6_cidr_blocks    = []
+            # (3 unchanged attributes hidden)
+        }
+      + ingress {
+          + from_port         = 860
+          + id                = (known after apply)
+          + labels            = (known after apply)
+          + port              = -1
+          + protocol          = "tcp"
+          + to_port           = 860
+          + v4_cidr_blocks    = [
+              + "0.0.0.0/0",
+            ]
+          + v6_cidr_blocks    = []
+            # (3 unchanged attributes hidden)
+        }
+    }
+
+  # yandex_vpc_subnet.storage_subnet will be created
+  + resource "yandex_vpc_subnet" "storage_subnet" {
+      + created_at     = (known after apply)
+      + folder_id      = (known after apply)
+      + id             = (known after apply)
+      + labels         = (known after apply)
+      + name           = "lab-subnet-d"
+      + network_id     = (known after apply)
+      + v4_cidr_blocks = [
+          + "10.0.1.0/24",
+        ]
+      + v6_cidr_blocks = (known after apply)
+      + zone           = "ru-central1-a"
+    }
+
+Plan: 9 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  + initiator-1 = (known after apply)
+  + initiator-2 = (known after apply)
+  + initiator-3 = (known after apply)
+  + target-0    = (known after apply)
+yandex_vpc_network.lab_net: Creating...
+yandex_compute_disk.data_disk: Creating...
+yandex_vpc_network.lab_net: Creation complete after 2s [id=enpdihv4siv8bopeohv4]
+yandex_vpc_subnet.storage_subnet: Creating...
+yandex_vpc_security_group.lab_sg: Creating...
+yandex_vpc_subnet.storage_subnet: Creation complete after 0s [id=e9b37n8a74r5enm0pk5p]
+yandex_vpc_security_group.lab_sg: Creation complete after 1s [id=enpt68tmpv19tojcjnnk]
+yandex_compute_instance.vm_3: Creating...
+yandex_compute_instance.vm_1: Creating...
+yandex_compute_instance.vm_2: Creating...
+yandex_compute_disk.data_disk: Creation complete after 7s [id=fhml99jfgjq6jd7maour]
+yandex_compute_instance.vm_0: Creating...
+yandex_compute_instance.vm_3: Still creating... [00m10s elapsed]
+yandex_compute_instance.vm_2: Still creating... [00m10s elapsed]
+yandex_compute_instance.vm_1: Still creating... [00m10s elapsed]
+yandex_compute_instance.vm_0: Still creating... [00m10s elapsed]
+yandex_compute_instance.vm_1: Still creating... [00m20s elapsed]
+yandex_compute_instance.vm_2: Still creating... [00m20s elapsed]
+yandex_compute_instance.vm_3: Still creating... [00m20s elapsed]
+yandex_compute_instance.vm_0: Still creating... [00m20s elapsed]
+yandex_compute_instance.vm_2: Still creating... [00m30s elapsed]
+yandex_compute_instance.vm_1: Still creating... [00m30s elapsed]
+yandex_compute_instance.vm_3: Still creating... [00m30s elapsed]
+yandex_compute_instance.vm_0: Still creating... [00m30s elapsed]
+yandex_compute_instance.vm_3: Still creating... [00m40s elapsed]
+yandex_compute_instance.vm_1: Still creating... [00m40s elapsed]
+yandex_compute_instance.vm_2: Still creating... [00m40s elapsed]
+yandex_compute_instance.vm_3: Creation complete after 41s [id=fhm20okemr72164hq67k]
+yandex_compute_instance.vm_2: Creation complete after 42s [id=fhmf9rb5mg75mnq6htia]
+yandex_compute_instance.vm_0: Creation complete after 39s [id=fhmm6ol6k8bn36soedij]
+yandex_compute_instance.vm_1: Creation complete after 43s [id=fhmp4bputvcvmmmu27ah]
+local_file.ansible_inventory: Creating...
+local_file.ansible_inventory: Creation complete after 0s [id=6c6c09112a584b24346f6b739e7b165ece5f481d]
+
+Apply complete! Resources: 9 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+initiator-1 = "89.169.130.79"
+initiator-2 = "89.169.157.169"
+initiator-3 = "89.169.151.191"
+target-0 = "89.169.134.66"
+
+fse@magicbook:~/Otus-Infra-HL/otus/dz2-gfs2/020-provisioning-yc$ cd ../030-configuration/
+fse@magicbook:~/Otus-Infra-HL/otus/dz2-gfs2/030-configuration$ ansible-playbook -i inventory.yml main.yml
+
+PLAY [Configure hosts file on all nodes] *******************************************************************************************
+
+TASK [Gathering Facts] *************************************************************************************************************
+[WARNING]: Module invocation had junk after the JSON data: 
+ok: [initiator-3]
+[WARNING]: Module invocation had junk after the JSON data: 
+ok: [target-0]
+[WARNING]: Module invocation had junk after the JSON data: 
+ok: [initiator-1]
+[WARNING]: Module invocation had junk after the JSON data: 
+ok: [initiator-2]
+
+TASK [Remove incorrect loopback hostname entries] **********************************************************************************
+[WARNING]: Module invocation had junk after the JSON data: 
+changed: [initiator-3]
+[WARNING]: Module invocation had junk after the JSON data: 
+changed: [initiator-1]
+[WARNING]: Module invocation had junk after the JSON data: 
+changed: [target-0]
+[WARNING]: Module invocation had junk after the JSON data: 
+changed: [initiator-2]
+
+TASK [Update /etc/hosts] ***********************************************************************************************************
+[WARNING]: Module invocation had junk after the JSON data: 
+changed: [initiator-3]
+[WARNING]: Module invocation had junk after the JSON data: 
+changed: [initiator-1]
+[WARNING]: Module invocation had junk after the JSON data: 
+changed: [target-0]
+[WARNING]: Module invocation had junk after the JSON data: 
+changed: [initiator-2]
+
+PLAY [Create PCS cluster on initiators nodes and gathering IQNs.] ******************************************************************
+
+TASK [Gathering Facts] *************************************************************************************************************
+ok: [initiator-3]
+ok: [initiator-1]
+ok: [initiator-2]
+
+TASK [inits-pcs-cluster : Installation RPM-packets (corosync pacemaker pcs resource-agents fence-agents iscsi-initiator-utils)] ****
+[WARNING]: Module invocation had junk after the JSON data: 
+changed: [initiator-3]
+[WARNING]: Module invocation had junk after the JSON data: 
+changed: [initiator-2]
+[WARNING]: Module invocation had junk after the JSON data: 
+changed: [initiator-1]
+
+TASK [inits-pcs-cluster : Changing password for user hacluster] ********************************************************************
+[WARNING]: Module invocation had junk after the JSON data: 
+changed: [initiator-3]
+[WARNING]: Module invocation had junk after the JSON data: 
+changed: [initiator-2]
+[WARNING]: Module invocation had junk after the JSON data: 
+changed: [initiator-1]
+
+TASK [inits-pcs-cluster : Enabling pcsd service] ***********************************************************************************
+[WARNING]: Module invocation had junk after the JSON data: 
+changed: [initiator-3]
+[WARNING]: Module invocation had junk after the JSON data: 
+changed: [initiator-1]
+[WARNING]: Module invocation had junk after the JSON data: 
+changed: [initiator-2]
+
+TASK [inits-pcs-cluster : Checking if file known_hosts present] ********************************************************************
+[WARNING]: Module invocation had junk after the JSON data: 
+ok: [initiator-3]
+[WARNING]: Module invocation had junk after the JSON data: 
+ok: [initiator-1]
+[WARNING]: Module invocation had junk after the JSON data: 
+ok: [initiator-2]
+
+TASK [inits-pcs-cluster : Debug pcsd_known_hosts] **********************************************************************************
+ok: [initiator-1] => {
+    "pcsd_known_hosts": {
+        "changed": false,
+        "failed": false,
+        "stat": {
+            "exists": false
+        },
+        "warnings": [
+            "Module invocation had junk after the JSON data: \u001b]3008;end=f831110dfb7241b7b6d770b8fb505b48\u001b\\"
+        ]
+    }
+}
+ok: [initiator-2] => {
+    "pcsd_known_hosts": {
+        "changed": false,
+        "failed": false,
+        "stat": {
+            "exists": false
+        },
+        "warnings": [
+            "Module invocation had junk after the JSON data: \u001b]3008;end=b6eea5bd12534da896166dee978c9616\u001b\\"
+        ]
+    }
+}
+ok: [initiator-3] => {
+    "pcsd_known_hosts": {
+        "changed": false,
+        "failed": false,
+        "stat": {
+            "exists": false
+        },
+        "warnings": [
+            "Module invocation had junk after the JSON data: \u001b]3008;end=04eeef20d2734490b89286dfd59b326c\u001b\\"
+        ]
+    }
+}
+
+TASK [inits-pcs-cluster : Checking if cluster is already configured] ***************************************************************
+[WARNING]: Module invocation had junk after the JSON data: 
+ok: [initiator-3]
+[WARNING]: Module invocation had junk after the JSON data: 
+ok: [initiator-1]
+[WARNING]: Module invocation had junk after the JSON data: 
+ok: [initiator-2]
+
+TASK [inits-pcs-cluster : Check if corosync congiguration file exist] **************************************************************
+[WARNING]: Module invocation had junk after the JSON data: 
+ok: [initiator-3]
+[WARNING]: Module invocation had junk after the JSON data: 
+ok: [initiator-1]
+[WARNING]: Module invocation had junk after the JSON data: 
+ok: [initiator-2]
+
+TASK [inits-pcs-cluster : Debug pcs_status] ****************************************************************************************
+ok: [initiator-1] => {
+    "pcs_status": {
+        "changed": false,
+        "cmd": [
+            "pcs",
+            "cluster",
+            "status"
+        ],
+        "delta": "0:00:00.707804",
+        "end": "2026-12-13 22:57:05.410821",
+        "failed": false,
+        "failed_when_result": false,
+        "failed_when_suppressed_exception": "(traceback unavailable)",
+        "msg": "non-zero return code",
+        "rc": 1,
+        "start": "2026-12-13 22:57:04.703017",
+        "stderr": "Error: cluster is not currently running on this node",
+        "stderr_lines": [
+            "Error: cluster is not currently running on this node"
+        ],
+        "stdout": "",
+        "stdout_lines": [],
+        "warnings": [
+            "Module invocation had junk after the JSON data: \u001b]3008;end=54760d98e68845c6b4ab979789580aad\u001b\\"
+        ]
+    }
+}
+ok: [initiator-2] => {
+    "pcs_status": {
+        "changed": false,
+        "cmd": [
+            "pcs",
+            "cluster",
+            "status"
+        ],
+        "delta": "0:00:00.730777",
+        "end": "2026-12-13 22:57:05.460944",
+        "failed": false,
+        "failed_when_result": false,
+        "failed_when_suppressed_exception": "(traceback unavailable)",
+        "msg": "non-zero return code",
+        "rc": 1,
+        "start": "2026-12-13 22:57:04.730167",
+        "stderr": "Error: cluster is not currently running on this node",
+        "stderr_lines": [
+            "Error: cluster is not currently running on this node"
+        ],
+        "stdout": "",
+        "stdout_lines": [],
+        "warnings": [
+            "Module invocation had junk after the JSON data: \u001b]3008;end=3bc0612d68a44530a87238019347db92\u001b\\"
+        ]
+    }
+}
+ok: [initiator-3] => {
+    "pcs_status": {
+        "changed": false,
+        "cmd": [
+            "pcs",
+            "cluster",
+            "status"
+        ],
+        "delta": "0:00:00.609902",
+        "end": "2026-12-13 22:57:05.271884",
+        "failed": false,
+        "failed_when_result": false,
+        "failed_when_suppressed_exception": "(traceback unavailable)",
+        "msg": "non-zero return code",
+        "rc": 1,
+        "start": "2026-12-13 22:57:04.661982",
+        "stderr": "Error: cluster is not currently running on this node",
+        "stderr_lines": [
+            "Error: cluster is not currently running on this node"
+        ],
+        "stdout": "",
+        "stdout_lines": [],
+        "warnings": [
+            "Module invocation had junk after the JSON data: \u001b]3008;end=0bbf2a55b127436288ad68ff02537136\u001b\\"
+        ]
+    }
+}
+
+TASK [inits-pcs-cluster : Authentication nodes] ************************************************************************************
+[WARNING]: Module invocation had junk after the JSON data: 
+changed: [initiator-1]
+
+TASK [inits-pcs-cluster : Create and set up cluster] *******************************************************************************
+[WARNING]: Module invocation had junk after the JSON data: 
+changed: [initiator-1]
+
+TASK [inits-pcs-cluster : Enable cluster on all nodes] *****************************************************************************
+[WARNING]: Module invocation had junk after the JSON data: 
+ok: [initiator-1]
+
+TASK [inits-pcs-cluster : Start cluster on all nodes] ******************************************************************************
+[WARNING]: Module invocation had junk after the JSON data: 
+ok: [initiator-1]
+
+TASK [inits-pcs-cluster : Enable iscsid] *******************************************************************************************
+[WARNING]: Module invocation had junk after the JSON data: 
+changed: [initiator-3]
+[WARNING]: Module invocation had junk after the JSON data: 
+changed: [initiator-1]
+[WARNING]: Module invocation had junk after the JSON data: 
+changed: [initiator-2]
+
+PLAY [Gathering IQNs] **************************************************************************************************************
+
+TASK [Gathering Facts] *************************************************************************************************************
+[WARNING]: Module invocation had junk after the JSON data: 
+ok: [initiator-3]
+[WARNING]: Module invocation had junk after the JSON data: 
+ok: [initiator-1]
+[WARNING]: Module invocation had junk after the JSON data: 
+ok: [initiator-2]
+
+TASK [Read IQN for each initiator host] ********************************************************************************************
+[WARNING]: Module invocation had junk after the JSON data: 
+ok: [initiator-3]
+[WARNING]: Module invocation had junk after the JSON data: 
+ok: [initiator-1]
+[WARNING]: Module invocation had junk after the JSON data: 
+ok: [initiator-2]
+
+TASK [Set initiator IQN fact] ******************************************************************************************************
+ok: [initiator-1]
+ok: [initiator-2]
+ok: [initiator-3]
+
+TASK [Save initiator IQNs to target role variables] ********************************************************************************
+changed: [initiator-1 -> localhost]
+
+PLAY [Configure iSCSI target] ******************************************************************************************************
+
+TASK [Gathering Facts] *************************************************************************************************************
+ok: [target-0]
+
+TASK [target : Install gfs2-utils dlm lvm2-lockd] **********************************************************************************
+[WARNING]: Module invocation had junk after the JSON data: 
+changed: [target-0]
+
+TASK [target : Check if target /dev/vdb exists] ************************************************************************************
+ok: [target-0]
+
+TASK [target : Debug checking target disk] *****************************************************************************************
+ok: [target-0] => {
+    "disk_target": {
+        "changed": false,
+        "failed": false,
+        "stat": {
+            "atime": 1797191594.7040174,
+            "attr_flags": "",
+            "attributes": [],
+            "block_size": 4096,
+            "blocks": 0,
+            "charset": "binary",
+            "ctime": 1797191591.6489997,
+            "dev": 9,
+            "device_type": 64784,
+            "executable": false,
+            "exists": true,
+            "gid": 6,
+            "gr_name": "disk",
+            "inode": 132,
+            "isblk": true,
+            "ischr": false,
+            "isdir": false,
+            "isfifo": false,
+            "isgid": false,
+            "islnk": false,
+            "isreg": false,
+            "issock": false,
+            "isuid": false,
+            "mimetype": "inode/blockdevice",
+            "mode": "0660",
+            "mtime": 1797191591.6489997,
+            "nlink": 1,
+            "path": "/dev/vdb",
+            "pw_name": "root",
+            "readable": false,
+            "rgrp": true,
+            "roth": false,
+            "rusr": true,
+            "size": 0,
+            "uid": 0,
+            "version": null,
+            "wgrp": true,
+            "woth": false,
+            "writeable": false,
+            "wusr": true,
+            "xgrp": false,
+            "xoth": false,
+            "xusr": false
+        }
+    }
+}
+
+TASK [target : Fail if /dev/vdb doesn't exist] *************************************************************************************
+ok: [target-0] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [target : Check if block backstore storage01 already exists] ******************************************************************
+[WARNING]: Module invocation had junk after the JSON data: 
+ok: [target-0]
+
+TASK [target : Debug checking if storage01 exists] *********************************************************************************
+ok: [target-0] => {
+    "backstore_check": {
+        "changed": false,
+        "cmd": [
+            "targetcli",
+            "ls",
+            "/backstores/block/storage01"
+        ],
+        "delta": "0:00:00.511563",
+        "end": "2026-12-13 22:57:55.824871",
+        "failed": false,
+        "failed_when_result": false,
+        "failed_when_suppressed_exception": "(traceback unavailable)",
+        "msg": "non-zero return code",
+        "rc": 1,
+        "start": "2026-12-13 22:57:55.313308",
+        "stderr": "No such path /backstores/block/storage01",
+        "stderr_lines": [
+            "No such path /backstores/block/storage01"
+        ],
+        "stdout": "",
+        "stdout_lines": [],
+        "warnings": [
+            "Module invocation had junk after the JSON data: \u001b]3008;end=c185d1364cd243e6b901a671add477cf\u001b\\"
+        ]
+    }
+}
+
+TASK [target : Configure block backstore] ******************************************************************************************
+[WARNING]: Module invocation had junk after the JSON data: 
+changed: [target-0]
+
+TASK [target : Check if target already exists] *************************************************************************************
+[WARNING]: Module invocation had junk after the JSON data: 
+ok: [target-0]
+
+TASK [target : Debug checking if target exists] ************************************************************************************
+ok: [target-0] => {
+    "target_check": {
+        "changed": false,
+        "cmd": [
+            "targetcli",
+            "/iscsi/iqn.2026-12.ru.otus:server.target00"
+        ],
+        "delta": "0:00:00.221079",
+        "end": "2026-12-13 22:57:57.742728",
+        "failed": false,
+        "failed_when_result": false,
+        "failed_when_suppressed_exception": "(traceback unavailable)",
+        "msg": "non-zero return code",
+        "rc": 1,
+        "start": "2026-12-13 22:57:57.521649",
+        "stderr": "No such path /iscsi/iqn.2026-12.ru.otus:server.target00",
+        "stderr_lines": [
+            "No such path /iscsi/iqn.2026-12.ru.otus:server.target00"
+        ],
+        "stdout": "",
+        "stdout_lines": [],
+        "warnings": [
+            "Module invocation had junk after the JSON data: \u001b]3008;end=b5a7abc1bd944ff88e1a7bc12519198f\u001b\\"
+        ]
+    }
+}
+
+TASK [target : Configure target] ***************************************************************************************************
+[WARNING]: Module invocation had junk after the JSON data: 
+changed: [target-0]
+
+TASK [target : Check if lun already exists] ****************************************************************************************
+[WARNING]: Module invocation had junk after the JSON data: 
+ok: [target-0]
+
+TASK [target : Debug checking if lun exists] ***************************************************************************************
+ok: [target-0] => {
+    "lun_check": {
+        "changed": false,
+        "cmd": [
+            "targetcli",
+            "ls",
+            "/iscsi/iqn.2026-12.ru.otus:server.target00/tpg1/luns/lun0"
+        ],
+        "delta": "0:00:00.228842",
+        "end": "2026-12-13 22:57:59.527820",
+        "failed": false,
+        "failed_when_result": false,
+        "failed_when_suppressed_exception": "(traceback unavailable)",
+        "msg": "non-zero return code",
+        "rc": 1,
+        "start": "2026-12-13 22:57:59.298978",
+        "stderr": "No such path /iscsi/iqn.2026-12.ru.otus:server.target00/tpg1/luns/lun0",
+        "stderr_lines": [
+            "No such path /iscsi/iqn.2026-12.ru.otus:server.target00/tpg1/luns/lun0"
+        ],
+        "stdout": "",
+        "stdout_lines": [],
+        "warnings": [
+            "Module invocation had junk after the JSON data: \u001b]3008;end=21fe0718a738450f8d0dd0f1bfbf9cb0\u001b\\"
+        ]
+    }
+}
+
+TASK [target : Configure lun] ******************************************************************************************************
+[WARNING]: Module invocation had junk after the JSON data: 
+changed: [target-0]
+
+TASK [target : Check if portal already exists] *************************************************************************************
+[WARNING]: Module invocation had junk after the JSON data: 
+ok: [target-0]
+
+TASK [target : Debug checking if portal exists] ************************************************************************************
+ok: [target-0] => {
+    "portal_check": {
+        "changed": false,
+        "cmd": [
+            "targetcli",
+            "ls",
+            "/iscsi/iqn.2026-12.ru.otus:server.target00/tpg1/portals/[::0]:3260"
+        ],
+        "delta": "0:00:00.235391",
+        "end": "2026-12-13 22:58:01.285545",
+        "failed": false,
+        "failed_when_result": false,
+        "msg": "",
+        "rc": 0,
+        "start": "2026-12-13 22:58:01.050154",
+        "stderr": "",
+        "stderr_lines": [],
+        "stdout": "o- [::0]:3260 ................................................................................................................. [OK]",
+        "stdout_lines": [
+            "o- [::0]:3260 ................................................................................................................. [OK]"
+        ],
+        "warnings": [
+            "Module invocation had junk after the JSON data: \u001b]3008;end=96cbeca91ffc4e949e66ee08c741ed3b\u001b\\"
+        ]
+    }
+}
+
+TASK [target : Create portal] ******************************************************************************************************
+skipping: [target-0]
+
+TASK [target : Enable and start target service] ************************************************************************************
+[WARNING]: Module invocation had junk after the JSON data: 
+changed: [target-0]
+
+TASK [target : Load initiator IQNs] ************************************************************************************************
+ok: [target-0]
+
+TASK [target : Get existing ACLs] **************************************************************************************************
+[WARNING]: Module invocation had junk after the JSON data: 
+ok: [target-0]
+
+TASK [target : Create ACLs for initiators] *****************************************************************************************
+[WARNING]: Module invocation had junk after the JSON data: 
+changed: [target-0] => (item=iqn.1994-05.com.redhat:722aa688d1f5)
+[WARNING]: Module invocation had junk after the JSON data: 
+changed: [target-0] => (item=iqn.1994-05.com.redhat:e85c8d983b)
+[WARNING]: Module invocation had junk after the JSON data: 
+changed: [target-0] => (item=iqn.1994-05.com.redhat:397b30c43636)
+
+TASK [target : Save config] ********************************************************************************************************
+[WARNING]: Module invocation had junk after the JSON data: 
+changed: [target-0]
+
+PLAY [Configure GFS2] **************************************************************************************************************
+
+TASK [Gathering Facts] *************************************************************************************************************
+[WARNING]: Module invocation had junk after the JSON data: 
+ok: [initiator-3]
+[WARNING]: Module invocation had junk after the JSON data: 
+ok: [initiator-1]
+[WARNING]: Module invocation had junk after the JSON data: 
+ok: [initiator-2]
+
+TASK [inits-gfs2-dlm : Discovery iSCSI target] *************************************************************************************
+[WARNING]: Module invocation had junk after the JSON data: 
+changed: [initiator-3]
+[WARNING]: Module invocation had junk after the JSON data: 
+changed: [initiator-1]
+[WARNING]: Module invocation had junk after the JSON data: 
+changed: [initiator-2]
+
+TASK [inits-gfs2-dlm : Login to iSCSI target] **************************************************************************************
+[WARNING]: Module invocation had junk after the JSON data: 
+changed: [initiator-3]
+[WARNING]: Module invocation had junk after the JSON data: 
+changed: [initiator-1]
+[WARNING]: Module invocation had junk after the JSON data: 
+changed: [initiator-2]
+
+TASK [inits-gfs2-dlm : Get shared volume WWN] **************************************************************************************
+[WARNING]: Module invocation had junk after the JSON data: 
+ok: [initiator-3]
+[WARNING]: Module invocation had junk after the JSON data: 
+ok: [initiator-1]
+[WARNING]: Module invocation had junk after the JSON data: 
+ok: [initiator-2]
+
+TASK [inits-gfs2-dlm : Set GFS2 device] ********************************************************************************************
+ok: [initiator-2]
+ok: [initiator-1]
+ok: [initiator-3]
+
+TASK [inits-gfs2-dlm : Verify shared disk WWN] *************************************************************************************
+ok: [initiator-2] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [initiator-1] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+ok: [initiator-3] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [inits-gfs2-dlm : Check DLM resource] *****************************************************************************************
+[WARNING]: Module invocation had junk after the JSON data: 
+ok: [initiator-1]
+
+TASK [inits-gfs2-dlm : STONITH disabling in PCS] ***********************************************************************************
+[WARNING]: Module invocation had junk after the JSON data: 
+changed: [initiator-1]
+
+TASK [inits-gfs2-dlm : Create DLM clone resource] **********************************************************************************
+[WARNING]: Module invocation had junk after the JSON data: 
+changed: [initiator-1]
+
+TASK [inits-gfs2-dlm : STONITH disabling for DLM] **********************************************************************************
+[WARNING]: Module invocation had junk after the JSON data: 
+changed: [initiator-3]
+[WARNING]: Module invocation had junk after the JSON data: 
+changed: [initiator-1]
+[WARNING]: Module invocation had junk after the JSON data: 
+changed: [initiator-2]
+
+TASK [inits-gfs2-dlm : Verify cluster configuration] *******************************************************************************
+[WARNING]: Module invocation had junk after the JSON data: 
+ok: [initiator-1]
+
+TASK [inits-gfs2-dlm : Enable DLM clone resource] **********************************************************************************
+[WARNING]: Module invocation had junk after the JSON data: 
+changed: [initiator-1]
+
+PLAY RECAP *************************************************************************************************************************
+initiator-1                : ok=33   changed=15   unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+initiator-2                : ok=23   changed=9    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+initiator-3                : ok=23   changed=9    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+target-0                   : ok=24   changed=9    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+
+fse@magicbook:~/Otus-Infra-HL/otus/dz2-gfs2/030-configuration$ 
+fse@magicbook:~/Otus-Infra-HL/otus/dz2-gfs2/030-configuration$ ansible initiators -i inventory.yml -m command -a "sudo mkfs.gfs2 -O -p lock_dlm -t otuscluster:gfs2 -j 3 /dev/sda"
+initiator-3 | CHANGED | rc=0 >>
+This will destroy any data on /dev/sda
+Discarding device contents (may take a while on large devices): Done
+Adding journals: Done
+Building resource groups: Done
+Creating quota file: Done
+Writing superblock and syncing: Done
+Device:                    /dev/sda
+Block size:                4096
+Device size:               10.00 GB (2621440 blocks)
+Filesystem size:           10.00 GB (2621437 blocks)
+Journals:                  3
+Journal size:              32MB
+Resource groups:           43
+Locking protocol:          "lock_dlm"
+Lock table:                "otuscluster:gfs2"
+UUID:                      c8a0ab57-2393-46b0-911b-2166040df6de
+initiator-1 | CHANGED | rc=0 >>
+This will destroy any data on /dev/sda
+Discarding device contents (may take a while on large devices): Done
+Adding journals: Done
+Building resource groups: Done
+Creating quota file: Done
+Writing superblock and syncing: Done
+Device:                    /dev/sda
+Block size:                4096
+Device size:               10.00 GB (2621440 blocks)
+Filesystem size:           10.00 GB (2621437 blocks)
+Journals:                  3
+Journal size:              32MB
+Resource groups:           43
+Locking protocol:          "lock_dlm"
+Lock table:                "otuscluster:gfs2"
+UUID:                      e370a202-0043-4f04-a0bc-ee48766da165
+initiator-2 | CHANGED | rc=0 >>
+This will destroy any data on /dev/sda
+Discarding device contents (may take a while on large devices): Done
+Adding journals: Done
+Building resource groups: Done
+Creating quota file: Done
+Writing superblock and syncing: Done
+Device:                    /dev/sda
+Block size:                4096
+Device size:               10.00 GB (2621440 blocks)
+Filesystem size:           10.00 GB (2621437 blocks)
+Journals:                  3
+Journal size:              32MB
+Resource groups:           43
+Locking protocol:          "lock_dlm"
+Lock table:                "otuscluster:gfs2"
+UUID:                      a3e4009d-f157-4994-93c9-dc8f69e06f1e
+fse@magicbook:~/Otus-Infra-HL/otus/dz2-gfs2/030-configuration$ ansible initiators -i inventory.yml -m command -a "sudo mount /dev/sda /mnt"
+initiator-3 | CHANGED | rc=0 >>
+
+initiator-1 | CHANGED | rc=0 >>
+
+initiator-2 | CHANGED | rc=0 >>
+
+fse@magicbook:~/Otus-Infra-HL/otus/dz2-gfs2/030-configuration$ ansible initiators -i inventory.yml -m command -a "sudo ls -la /mnt"initiator-3 | CHANGED | rc=0 >>
+total 4
+drwxr-xr-x   2 root root 3864 Dec 13 23:05 .
+dr-xr-xr-x. 18 root root  235 Sep  1 13:56 ..
+initiator-1 | CHANGED | rc=0 >>
+total 4
+drwxr-xr-x   2 root root 3864 Dec 13 23:05 .
+dr-xr-xr-x. 18 root root  235 Sep  1 13:56 ..
+initiator-2 | CHANGED | rc=0 >>
+total 4
+drwxr-xr-x   2 root root 3864 Dec 13 23:05 .
+dr-xr-xr-x. 18 root root  235 Sep  1 13:56 ..
+fse@magicbook:~/Otus-Infra-HL/otus/dz2-gfs2/030-configuration$ ssh user@89.169.130.79 "sudo touch /mnt/test"
+fse@magicbook:~/Otus-Infra-HL/otus/dz2-gfs2/030-configuration$ ansible initiators -i inventory.yml -m command -a "sudo ls -la /mnt"
+initiator-3 | CHANGED | rc=0 >>
+total 12
+drwxr-xr-x   2 root root 3864 Dec 13 23:13 .
+dr-xr-xr-x. 18 root root  235 Sep  1 13:56 ..
+-rw-r--r--.  1 root root    0 Dec 13 23:13 test
+initiator-1 | CHANGED | rc=0 >>
+total 12
+drwxr-xr-x   2 root root 3864 Dec 13 23:13 .
+dr-xr-xr-x. 18 root root  235 Sep  1 13:56 ..
+-rw-r--r--.  1 root root    0 Dec 13 23:13 test
+initiator-2 | CHANGED | rc=0 >>
+total 12
+drwxr-xr-x   2 root root 3864 Dec 13 23:13 .
+dr-xr-xr-x. 18 root root  235 Sep  1 13:56 ..
+-rw-r--r--.  1 root root    0 Dec 13 23:13 test
+fse@magicbook:~/Otus-Infra-HL/otus/dz2-gfs2/030-configuration$ ssh user@89.169.130.79 "sudo rm /mnt/test"
+fse@magicbook:~/Otus-Infra-HL/otus/dz2-gfs2/030-configuration$ ansible initiators -i inventory.yml -m command -a "sudo ls -la /mnt"
+initiator-3 | CHANGED | rc=0 >>
+total 4
+drwxr-xr-x   2 root root 3864 Dec 13 23:13 .
+dr-xr-xr-x. 18 root root  235 Sep  1 13:56 ..
+initiator-1 | CHANGED | rc=0 >>
+total 4
+drwxr-xr-x   2 root root 3864 Dec 13 23:13 .
+dr-xr-xr-x. 18 root root  235 Sep  1 13:56 ..
+initiator-2 | CHANGED | rc=0 >>
+total 4
+drwxr-xr-x   2 root root 3864 Dec 13 23:13 .
+dr-xr-xr-x. 18 root root  235 Sep  1 13:56 ..
+

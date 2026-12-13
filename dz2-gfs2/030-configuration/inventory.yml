@@ -1,0 +1,18 @@
+all:
+  vars:
+    ansible_user: user
+    ansible_ssh_private_key_file: ~/.ssh/major
+    ansible_python_interpreter: /usr/bin/python3
+  children:
+    targets:
+      hosts:
+        target-0:
+          ansible_host: 89.169.134.66
+    initiators:
+      hosts:
+        initiator-1:
+          ansible_host: 89.169.130.79
+        initiator-2:
+          ansible_host: 89.169.157.169
+        initiator-3:
+          ansible_host: 89.169.151.191

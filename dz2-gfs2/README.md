@@ -80,7 +80,21 @@ Terraform скрипт и Ansible плейбук для автоматизаци
 
 `ansible-playbook -i inventory.yml ./030-configuration/main.yml`
 
+## Проверки 
 
+Форматирование:
+
+`ansible initiators -i inventory.yml -m command -a "sudo mkfs.gfs2 -O -p lock_dlm -t otuscluster:gfs2 -j 3 /dev/sda"`
+
+Монтирование:
+
+`ansible initiators -i inventory.yml -m command -a "sudo mount /dev/sda /mnt"`
+
+Проверка:
+
+`ansible initiators -i inventory.yml -m command -a "sudo ls -la /mnt"`
+
+`ssh user@<initiator_hostname> "sudo touch /mnt/test"`
 
 
 
